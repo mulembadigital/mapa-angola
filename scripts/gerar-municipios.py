@@ -22,6 +22,14 @@ SERVICE = (
     "Nova_Divisao_Administrativa_de_Angola_WFL1/FeatureServer/0/query"
 )
 TOLERANCIA_GRAUS = 0.006   # ~660 m; suficiente para ecrãs até ~900 px de largura
+# Províncias com municípios muito pequenos precisam de mais detalhe.
+TOLERANCIA_FINA = {
+    "luanda": 0.001,
+    "icolo-e-bengo": 0.002,
+    "cabinda": 0.003,
+    "cuanza-norte": 0.004,
+    "bengo": 0.004,
+}
 LARGURA_VB = 1000.0        # viewBox normalizado por província
 PADDING = 12.0
 
@@ -112,12 +120,13 @@ def build() -> None:
     for feat in geo["features"]:
         props = feat["properties"]
         slug = SLUGS[norm(props["Nome_Prov"])]
+        tol = TOLERANCIA_FINA.get(slug, TOLERANCIA_GRAUS)  # detalhe por província
         rings = []
         for poly in polygons(feat["geometry"]):
             for ring in poly:
                 pts = [mercator(lon, lat) for lon, lat in ring]
                 # tolerância em graus -> radianos na longitude (Mercator usa radianos)
-                simple = dp(pts, math.radians(TOLERANCIA_GRAUS))
+                simple = dp(pts, math.radians(tol))
                 if len(simple) >= 4:
                     rings.append(simple)
         por_prov.setdefault(slug, []).append({
