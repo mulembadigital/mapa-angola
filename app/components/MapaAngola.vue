@@ -80,8 +80,12 @@ const LABEL_OFFSETS: Record<string, { x: number, y: number }> = {
   'malanje': { x: -642, y: -342 },
   'cuando': { x: -642, y: -342 },
   'cabinda': { x: 642, y: 0 },
-  'luanda': { x: -642, y: 0 },
+  'luanda': { x: -760, y: -190 },
+  'icolo-e-bengo': { x: 40, y: 250 },
 }
+
+const selectedPath = computed(() => provinciaPaths.find(p => p.id === props.selected) ?? null)
+const flip = ref(false)
 
 const fmt = (n: number | null | undefined, digits = 0) =>
   n == null ? '—' : n.toLocaleString('pt-PT', { maximumFractionDigits: digits })
@@ -117,13 +121,18 @@ onMounted(() => {
   labels.value = next
 })
 
+function trackPointer(e: MouseEvent, slug: string) {
+  flip.value = e.clientX > window.innerWidth - 300
+  tooltip.value = { x: e.clientX, y: e.clientY - 40, slug }
+}
+
 function onEnter(slug: string, e: MouseEvent) {
   hovered.value = slug
-  tooltip.value = { x: e.clientX, y: e.clientY, slug }
+  trackPointer(e, slug)
 }
 
 function onMove(e: MouseEvent) {
-  if (tooltip.value) tooltip.value = { ...tooltip.value, x: e.clientX, y: e.clientY }
+  if (tooltip.value) trackPointer(e, tooltip.value.slug)
 }
 
 function onLeave() {
@@ -136,8 +145,9 @@ function onSelect(slug: string) {
   if (prov) emit('select', prov)
 }
 
+// A selecção é desenhada por cima (anel duplo tinta+amarelo); aqui só o hover.
 const outlineColor = (slug: string) =>
-  slug === props.selected ? '#f6c945' : slug === hovered.value ? '#171310' : '#fffdf7'
+  slug === hovered.value && slug !== props.selected ? '#171310' : '#fffdf7'
 
 const labelFill = (slug: string) => {
   // sobre amarelo/vermelho claro o rótulo fica tinta; sobre tons escuros fica papel
@@ -162,7 +172,7 @@ const labelFill = (slug: string) => {
       aria-label="Mapa coroplético das províncias de Angola"
     >
       <path
-        v-for="path in provinciaPaths"
+        v-for="(path, i) in provinciaPaths"
         :key="path.id"
         :d="path.d"
         :data-slug="path.id"
@@ -171,6 +181,7 @@ const labelFill = (slug: string) => {
           'mapa__prov--selected': selected === path.id,
           'mapa__prov--hover': hovered === path.id,
         }"
+        :style="{ '--i': i }"
         :fill="colorFor(provBySlug.get(path.id)!)"
         :stroke="outlineColor(path.id)"
         tabindex="0"
@@ -184,6 +195,10 @@ const labelFill = (slug: string) => {
         @keydown.enter.prevent="onSelect(path.id)"
         @keydown.space.prevent="onSelect(path.id)"
       />
+      <g v-if="selectedPath" aria-hidden="true" pointer-events="none">
+        <path :d="selectedPath.d" class="mapa__ring mapa__ring--outer" />
+        <path :d="selectedPath.d" class="mapa__ring mapa__ring--inner" />
+      </g>
       <text
         v-for="label in labels"
         :key="label.slug"
@@ -201,6 +216,7 @@ const labelFill = (slug: string) => {
     <div
       v-if="tooltip && tooltipProv"
       class="mapa__tooltip"
+      :class="{ 'mapa__tooltip--flip': flip }"
       :style="{ left: `${tooltip.x}px`, top: `${tooltip.y}px` }"
       aria-hidden="true"
     >
@@ -214,13 +230,18 @@ const labelFill = (slug: string) => {
 <style scoped>
 .mapa {
   position: relative;
+  display: grid;
+  place-items: center;
   width: 100%;
+  height: 100%;
+  min-height: 320px;
 }
 
 .mapa__svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  max-height: 100%;
   filter: drop-shadow(0 18px 28px rgba(23, 19, 16, 0.16));
 }
 
@@ -229,8 +250,14 @@ const labelFill = (slug: string) => {
   stroke-linejoin: round;
   cursor: pointer;
   outline: none;
-  transition: fill 0.3s ease, stroke 0.2s ease, transform 0.25s ease;
-  transform-origin: center;
+  transition: fill 0.3s ease, stroke 0.2s ease;
+  animation: prov-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i) * 16ms);
+}
+
+@keyframes prov-in {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
 }
 
 .mapa__prov:hover,
@@ -239,8 +266,26 @@ const labelFill = (slug: string) => {
   stroke-width: 64;
 }
 
-.mapa__prov--selected {
-  stroke-width: 72;
+.mapa__ring {
+  fill: none;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.mapa__ring--outer {
+  stroke: #171310;
+  stroke-width: 100;
+}
+
+.mapa__ring--inner {
+  stroke: #f6c945;
+  stroke-width: 36;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mapa__prov {
+    animation: none;
+  }
 }
 
 .mapa__label {
@@ -263,14 +308,17 @@ const labelFill = (slug: string) => {
   min-width: 180px;
   padding: 12px 14px;
   border-top: 3px solid #f6c945;
-  border-radius: 4px;
   background: #171310;
   color: #fffdf7;
   font-size: 13px;
   line-height: 1.4;
   pointer-events: none;
-  transform: translate(16px, -8px);
+  transform: translate(16px, 0);
   box-shadow: 0 16px 34px rgba(23, 19, 16, 0.35);
+}
+
+.mapa__tooltip--flip {
+  transform: translate(calc(-100% - 16px), 0);
 }
 
 .mapa__tooltip strong {

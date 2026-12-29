@@ -19,6 +19,12 @@ export default defineNuxtConfig({
       title: 'Mapa de Angola — 21 províncias, 326 municípios · Censo 2024',
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: `${baseURL.replace(/\/$/, '')}/favicon.svg` },
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        {
+          rel: 'stylesheet',
+          href: 'https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&display=swap',
+        },
       ],
       meta: [
         { name: 'description', content: 'Mapa interactivo das 21 províncias e 326 municípios de Angola (Lei n.º 14/24), com população e densidade do Censo 2024 do INE, ligado à API aberta AngolaGeoDivisao.' },

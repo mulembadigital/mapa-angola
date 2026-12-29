@@ -85,6 +85,7 @@ function labelFill(pop: number | null) {
 const activeKey = ref<string | null>(null)
 const selectedKey = ref<string | null>(null)
 const hover = ref<{ key: string, x: number, y: number } | null>(null)
+const flip = ref(false)
 
 // Ao mudar de província, limpar selecção local.
 watch(() => props.provincia.slug, () => {
@@ -118,11 +119,19 @@ function selectMun(key: string) {
 }
 
 function onEnter(key: string, e: MouseEvent, fromList = false) {
-  hover.value = fromList ? { key, x: -9999, y: -9999 } : { key, x: e.clientX, y: e.clientY }
+  if (fromList) {
+    hover.value = { key, x: -9999, y: -9999 }
+    return
+  }
+  flip.value = e.clientX > window.innerWidth - 280
+  hover.value = { key, x: e.clientX, y: e.clientY - 40 }
 }
 
 function onMove(e: MouseEvent) {
-  if (hover.value && hover.value.x > -9000) hover.value = { ...hover.value, x: e.clientX, y: e.clientY }
+  if (hover.value && hover.value.x > -9000) {
+    flip.value = e.clientX > window.innerWidth - 280
+    hover.value = { key: hover.value.key, x: e.clientX, y: e.clientY - 40 }
+  }
 }
 
 function onLeave() {
@@ -154,10 +163,11 @@ const tooltipMun = computed(() =>
           :aria-label="`Municípios de ${provincia.nome}`"
         >
           <path
-            v-for="m in shapes"
+            v-for="(m, i) in shapes"
             :key="m.key"
             :d="m.d"
             :data-mun="m.key"
+            :style="{ '--i': i }"
             class="mun-mapa__prov"
             :class="{ 'mun-mapa__prov--active': activeKey === m.key || selectedKey === m.key }"
             :fill="colorFor(m.populacao)"
@@ -221,6 +231,7 @@ const tooltipMun = computed(() =>
     <div
       v-if="tooltipMun && hover && hover.x > -9000"
       class="mun-mapa__tooltip"
+      :class="{ 'mun-mapa__tooltip--flip': flip }"
       :style="{ left: `${hover.x}px`, top: `${hover.y}px` }"
       aria-hidden="true"
     >
@@ -249,7 +260,10 @@ const tooltipMun = computed(() =>
 }
 
 .mun-mapa__figure {
+  width: 100%;
+  max-width: 560px;
   min-width: 0;
+  margin-inline: auto;
 }
 
 .mun-mapa__svg {
@@ -266,6 +280,19 @@ const tooltipMun = computed(() =>
   cursor: pointer;
   outline: none;
   transition: fill 0.25s ease, stroke 0.15s ease, opacity 0.2s ease;
+  animation: mun-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i) * 14ms);
+}
+
+@keyframes mun-in {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mun-mapa__prov {
+    animation: none;
+  }
 }
 
 .mun-mapa__prov:hover,
@@ -393,14 +420,17 @@ const tooltipMun = computed(() =>
   min-width: 170px;
   padding: 12px 14px;
   border-top: 3px solid #f6c945;
-  border-radius: 4px;
   background: #171310;
   color: #fffdf7;
   font-size: 13px;
   line-height: 1.4;
   pointer-events: none;
-  transform: translate(16px, -8px);
+  transform: translate(16px, 0);
   box-shadow: 0 16px 34px rgba(23, 19, 16, 0.35);
+}
+
+.mun-mapa__tooltip--flip {
+  transform: translate(calc(-100% - 16px), 0);
 }
 
 .mun-mapa__tooltip strong {

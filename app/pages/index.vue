@@ -118,38 +118,44 @@ function scrollToMunicipios() {
       <span class="flag-rule__yellow" />
     </div>
 
-    <header class="masthead">
-      <div class="masthead__meta">
-        <span>República de Angola</span>
-        <span>Lei n.º 14/24 · Censo 2024</span>
-      </div>
-      <h1>
-        Mapas de <em>Angola</em><br>
-        <span>21 províncias, 326 municípios</span>
-      </h1>
-    </header>
+    <p class="sr-only" aria-live="polite">
+      Província seleccionada: {{ selected.nome }}, {{ selected.municipios.length }} municípios
+    </p>
 
-    <section class="stat-band" aria-label="Números do país">
-      <div class="stat-band__lead">
-        <span class="stat-band__label">População · Censo 2024</span>
-        <strong class="stat-band__value">{{ fmt(CENSO_NACIONAL.total) }}</strong>
-        <span class="stat-band__note">habitantes em todo o território</span>
+    <header class="masthead">
+      <div class="masthead__title">
+        <p class="masthead__meta">
+          <span>República de Angola</span>
+          <span>Lei n.º 14/24 · Censo 2024</span>
+        </p>
+        <h1>
+          Mapas de <em>Angola</em>
+          <span>21 províncias, 326 municípios — explore por província e município</span>
+        </h1>
       </div>
-      <dl class="stat-band__grid">
-        <div>
-          <dt>Urbana</dt>
-          <dd>{{ urbanaPct }}%</dd>
+
+      <section class="stat-band" aria-label="Números do país">
+        <div class="stat-band__lead">
+          <span class="stat-band__label">População · Censo 2024</span>
+          <strong class="stat-band__value">{{ fmt(CENSO_NACIONAL.total) }}</strong>
+          <span class="stat-band__note">habitantes em todo o território</span>
         </div>
-        <div>
-          <dt>Províncias</dt>
-          <dd>{{ lista.length }}</dd>
-        </div>
-        <div>
-          <dt>Municípios</dt>
-          <dd>{{ totalMunicipios }}</dd>
-        </div>
-      </dl>
-    </section>
+        <dl class="stat-band__grid">
+          <div>
+            <dt>Urbana</dt>
+            <dd>{{ urbanaPct }}%</dd>
+          </div>
+          <div>
+            <dt>Províncias</dt>
+            <dd>{{ lista.length }}</dd>
+          </div>
+          <div>
+            <dt>Municípios</dt>
+            <dd>{{ totalMunicipios }}</dd>
+          </div>
+        </dl>
+      </section>
+    </header>
 
     <main class="board">
       <section class="map-panel" aria-label="Mapa interactivo">
@@ -270,6 +276,7 @@ function scrollToMunicipios() {
     </section>
 
     <nav class="chips" aria-label="Escolher província">
+      <p class="chips__label" aria-hidden="true">Explorar por província</p>
       <button
         v-for="prov in sorted"
         :key="prov.slug"
@@ -335,16 +342,6 @@ function scrollToMunicipios() {
 </template>
 
 <style scoped>
-:global(:root) {
-  --ink: #171310;
-  --paper: #fffdf7;
-  --red: #cc092f;
-  --yellow: #f6c945;
-  --sand: #f0e8d8;
-  --muted: #6b5e52;
-  --line: #171310;
-}
-
 .shell {
   max-width: 1220px;
   margin: 0 auto;
@@ -364,25 +361,30 @@ function scrollToMunicipios() {
 .flag-rule__yellow { background: var(--yellow); }
 
 .masthead {
-  padding: 44px 0 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(340px, 0.92fr);
+  gap: 28px;
+  align-items: end;
+  padding: 26px 0 22px;
 }
 
 .masthead__meta {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 18px;
+  margin: 0;
+  padding-bottom: 10px;
   border-bottom: 2px solid var(--ink);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .masthead h1 {
-  margin: 26px 0 0;
+  margin: 16px 0 0;
   font-family: 'Archivo', 'Arial Narrow', sans-serif;
-  font-size: clamp(44px, 9vw, 118px);
+  font-size: clamp(36px, 4.8vw, 66px);
   font-weight: 900;
   line-height: 0.9;
   letter-spacing: -0.035em;
@@ -396,18 +398,19 @@ function scrollToMunicipios() {
 
 .masthead h1 span {
   display: block;
-  margin-top: 16px;
-  font-size: clamp(15px, 2.1vw, 22px);
+  max-width: 38ch;
+  margin-top: 12px;
+  font-size: clamp(13px, 1.5vw, 16px);
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
+  line-height: 1.35;
+  letter-spacing: 0.005em;
   color: var(--muted);
   text-transform: none;
 }
 
 .stat-band {
   display: grid;
-  grid-template-columns: minmax(240px, 1fr) 1.4fr;
+  grid-template-columns: 1fr;
   background: var(--ink);
   color: var(--paper);
 }
@@ -415,13 +418,13 @@ function scrollToMunicipios() {
 .stat-band__lead {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 26px 28px;
-  border-inline-end: 1px solid rgba(255, 253, 247, 0.18);
+  gap: 2px;
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid rgba(255, 253, 247, 0.18);
 }
 
 .stat-band__label {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -430,15 +433,15 @@ function scrollToMunicipios() {
 
 .stat-band__value {
   font-family: 'Archivo', sans-serif;
-  font-size: clamp(36px, 5vw, 58px);
+  font-size: clamp(30px, 3.6vw, 40px);
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.05;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
 .stat-band__note {
-  font-size: 13px;
+  font-size: 12px;
   color: #c9beb2;
 }
 
@@ -452,13 +455,17 @@ function scrollToMunicipios() {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 6px;
-  padding: 26px 22px;
+  gap: 3px;
+  padding: 11px 16px 13px;
   border-inline-start: 1px solid rgba(255, 253, 247, 0.12);
 }
 
+.stat-band__grid div:first-child {
+  border-inline-start: 0;
+}
+
 .stat-band__grid dt {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -468,21 +475,23 @@ function scrollToMunicipios() {
 .stat-band__grid dd {
   margin: 0;
   font-family: 'Archivo', sans-serif;
-  font-size: clamp(24px, 3vw, 36px);
+  font-size: clamp(19px, 2vw, 24px);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .board {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.75fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(310px, 0.8fr);
+  gap: 26px;
   align-items: start;
-  padding: 32px 0 8px;
+  padding: 18px 0 8px;
 }
 
 .map-wrap {
+  width: 100%;
   max-width: 560px;
+  height: clamp(380px, calc(100vh - 348px), 620px);
   margin: 0 auto;
 }
 
@@ -675,27 +684,31 @@ function scrollToMunicipios() {
   text-align: end;
 }
 
-.profile h3 {
-  margin: 0 0 8px;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.profile__jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: 1.5px solid var(--red);
   color: var(--red);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
-.profile__jump {
-  display: inline-block;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--red);
-  text-underline-offset: 3px;
+.profile__jump:hover {
+  background: var(--red);
+  color: var(--paper);
 }
 
 .municipal {
   margin-top: 34px;
   padding-top: 26px;
   border-top: 3px solid var(--ink);
+  scroll-margin-top: 16px;
 }
 
 .municipal__head {
@@ -733,17 +746,27 @@ function scrollToMunicipios() {
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 26px 0 10px;
+  gap: 5px;
+  padding: 24px 0 8px;
+}
+
+.chips__label {
+  flex-basis: 100%;
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .chips button {
-  padding: 8px 13px;
+  padding: 6px 11px;
   border: 1.5px solid var(--ink);
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.18s ease, color 0.18s ease;
@@ -848,18 +871,53 @@ function scrollToMunicipios() {
   color: var(--ink);
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 @media (max-width: 920px) {
-  .stat-band {
+  .masthead {
     grid-template-columns: 1fr;
+    gap: 18px;
+    align-items: start;
+    padding: 22px 0 18px;
+  }
+
+  .masthead h1 {
+    font-size: clamp(38px, 9vw, 64px);
   }
 
   .stat-band__lead {
-    border-inline-end: 0;
-    border-bottom: 1px solid rgba(255, 253, 247, 0.18);
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    padding: 14px 18px;
+  }
+
+  .stat-band__label {
+    flex-basis: 100%;
+  }
+
+  .stat-band__note {
+    flex-basis: 100%;
   }
 
   .board {
     grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .map-wrap {
+    height: clamp(320px, 58vh, 520px);
   }
 
   .profile {
